@@ -1,0 +1,45 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot: loads demo courses, users, doubts and answers. Safe to re-run (it resets demo data).
+  seed:
+    build:
+      context: .
+      target: builder
+    command: ["npm", "run", "seed"]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/stuck_at_q3
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/stuck_at_q3
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string}
+      FACULTY_INVITE_CODE: ${FACULTY_INVITE_CODE:-FACULTY-2026}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
