@@ -5,6 +5,7 @@ import { User } from "../src/models/User";
 import { Course } from "../src/models/Course";
 import { Doubt } from "../src/models/Doubt";
 import { Answer } from "../src/models/Answer";
+import { DEFAULT_COURSES } from "../src/lib/courses";
 
 // Pick up MONGODB_URI from .env.local / .env, like Next.js does (Node 20.12+).
 for (const f of [".env.local", ".env"]) {
@@ -23,13 +24,7 @@ async function main() {
   await Promise.all([User.deleteMany({}), Course.deleteMany({}), Doubt.deleteMany({}), Answer.deleteMany({})]);
   await Doubt.syncIndexes();
 
-  await Course.insertMany([
-    { code: "CS201", name: "Data Structures", topics: ["Arrays", "Linked Lists", "Trees", "Graphs", "Hashing", "Recursion", "Heaps"] },
-    { code: "CS301", name: "Database Systems", topics: ["Normalization", "SQL Joins", "Transactions", "Indexing", "ER Modelling"] },
-    { code: "MA102", name: "Calculus II", topics: ["Integration by Parts", "Series", "Partial Fractions", "Improper Integrals"] },
-    { code: "PH101", name: "Physics I", topics: ["Kinematics", "Rotational Motion", "Work & Energy", "Oscillations"] },
-    { code: "EC201", name: "Signals & Systems", topics: ["Fourier Series", "Laplace Transform", "Convolution", "Sampling"] },
-  ]);
+  await Course.insertMany(DEFAULT_COURSES);
 
   const hash = await bcrypt.hash("demo1234", 10);
   const [faculty, aarav, priya, rohan, meera] = await User.insertMany([

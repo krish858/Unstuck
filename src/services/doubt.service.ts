@@ -8,6 +8,7 @@ import { Doubt } from "@/models/Doubt";
 import { Answer } from "@/models/Answer";
 import { User } from "@/models/User";
 import { Course } from "@/models/Course";
+import { DEFAULT_COURSES } from "@/lib/courses";
 import { HttpError } from "@/lib/http";
 import { cosine, doubtTokens } from "@/lib/similarity";
 import type { Session } from "@/lib/session";
@@ -63,6 +64,7 @@ export async function findSimilar(
 export async function createDoubt(session: Session, raw: unknown) {
   if (session.role !== "student") throw new HttpError(403, "Only students can submit doubts");
   const input = createDoubtSchema.parse(raw);
+  await ensureCourses();
   const course = await Course.findOne({ code: input.course.toUpperCase() }).lean();
   if (!course) throw new HttpError(400, "Unknown course");
 
@@ -168,6 +170,17 @@ export async function flagDoubt(session: Session, doubtId: string, reason: strin
   return { ok: true };
 }
 
+/** A fresh database has no courses: create the default catalogue once, so the app works before seeding. */
+async function ensureCourses() {
+  if ((await Course.estimatedDocumentCount()) > 0) return;
+  try {
+    await Course.insertMany(DEFAULT_COURSES, { ordered: false });
+  } catch {
+    /* another request created them at the same moment: unique codes keep one copy */
+  }
+}
+
 export async function listCourses() {
+  await ensureCourses();
   return Course.find().sort({ code: 1 }).lean();
 }

@@ -30,6 +30,12 @@ export const POST = route(async (req) => {
     passwordHash: await bcrypt.hash(input.password, 10),
     role,
   });
-  await setSessionCookie({ id: String(user._id), name: user.name, role: user.role as typeof role });
+  try {
+    await setSessionCookie({ id: String(user._id), name: user.name, role: user.role as typeof role });
+  } catch (err) {
+    // Signing in failed (e.g. JWT_SECRET missing): remove the account so the person can simply try again.
+    await User.deleteOne({ _id: user._id });
+    throw err;
+  }
   return ok({ ok: true, role }, 201);
 });

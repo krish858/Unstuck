@@ -24,6 +24,11 @@ export function route<P = Record<string, string>>(
       if (err instanceof HttpError) return NextResponse.json({ error: err.message }, { status: err.status });
       if (err instanceof ZodError)
         return NextResponse.json({ error: err.issues[0]?.message ?? "Invalid input" }, { status: 400 });
+      if ((err as Error)?.message === "JWT_SECRET is not set")
+        return NextResponse.json(
+          { error: "Server setup problem: JWT_SECRET is not set. Add it in your hosting settings and redeploy." },
+          { status: 500 }
+        );
       if ((err as { name?: string })?.name === "MongooseServerSelectionError")
         return NextResponse.json({ error: "Database unavailable — is MongoDB running?" }, { status: 503 });
       if ((err as { name?: string })?.name === "CastError")
