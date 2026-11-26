@@ -1,4 +1,4 @@
-# Unstuck — P23 · Stuck at Question Three: Peer Doubt Resolution
+# Unstuck: peer doubt resolution
 
 Students post course/topic doubts that don't get lost in group chats, eligible peers discover and explain them,
 and faculty moderate answers, merge repeated questions and curate a reusable knowledge base.
@@ -76,7 +76,7 @@ Vercel runs the Next.js app; the database lives on MongoDB Atlas (the free M0 ti
    then run `npm run seed`.
 3. **Push to GitHub.**
    ```bash
-   git init && git add . && git commit -m "Unstuck: peer doubt resolution (P23)"
+   git init && git add . && git commit -m "Unstuck: peer doubt resolution"
    git branch -M main
    git remote add origin https://github.com/<you>/stuck-at-q3.git
    git push -u origin main

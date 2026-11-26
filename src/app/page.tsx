@@ -100,7 +100,7 @@ export default async function Landing() {
 
       <footer className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-4 px-5 py-10 text-[14px] text-pencil md:px-8">
         <Wordmark />
-        <span>Made for P23, peer doubt resolution.</span>
+        <span>Ask your class, not the group chat.</span>
       </footer>
     </div>
   );
